@@ -209,8 +209,8 @@ function initEventListeners() {
         board.start();
         updateStatus();
         clearArrows();
-        updateEvaluation('0.0');
-        
+        updateEvaluation(0.0);
+
         // Auto-evaluate starting position
         setTimeout(() => evaluatePosition(), 100);
     });
@@ -404,47 +404,43 @@ async function evaluatePosition() {
         // Reset evaluation on error
         evalText.textContent = '0.0';
         evalText.className = '';
-        document.getElementById('evalFill').style.height = '0%';
+        document.getElementById('evalFill').style.height = '50%';
     }
 }
 
 function updateEvaluation(evaluation) {
     const evalText = document.getElementById('evalText');
     const evalFill = document.getElementById('evalFill');
-    
+
+    // Handle mate scores
     if (typeof evaluation === 'string' && evaluation.startsWith('M')) {
+        const mateNum = parseInt(evaluation.substring(1));
         evalText.textContent = evaluation;
-        evalText.className = 'mate';
-        evalFill.style.height = '0%';
-        evalFill.style.background = '#dc2626';
+        evalText.className = '';
+
+        // White mate (positive) = white fills entire bar (100%)
+        // Black mate (negative) = white fills 0% (black fills entire bar)
+        if (evaluation.startsWith('M-')) {
+            evalFill.style.height = '0%';
+        } else {
+            evalFill.style.height = '100%';
+        }
         return;
     }
-    
+
     const numEval = parseFloat(evaluation);
     const displayText = numEval > 0 ? `+${numEval.toFixed(1)}` : numEval.toFixed(1);
     evalText.textContent = displayText;
     evalText.className = '';
-    
-    // Calculate bar height (0-100% based on evaluation)
-    // Cap at ±5.0 for visual purposes
-    const cappedEval = Math.max(-5.0, Math.min(5.0, numEval));
-    const percentage = Math.abs(cappedEval) * 10; // 5.0 = 50%
-    
-    if (numEval > 0) {
-        // White advantage - fill from center upward
-        evalFill.style.bottom = '50%';
-        evalFill.style.height = `${percentage}%`;
-        evalFill.style.background = 'linear-gradient(0deg, #10b981 0%, #34d399 100%)';
-    } else if (numEval < 0) {
-        // Black advantage - fill from center downward
-        evalFill.style.bottom = `${50 - percentage}%`;
-        evalFill.style.height = `${percentage}%`;
-        evalFill.style.background = 'linear-gradient(0deg, #dc2626 0%, #f87171 100%)';
-    } else {
-        // Equal position
-        evalFill.style.height = '0%';
-        evalFill.style.background = '#6b7280';
-    }
+
+    // Convert evaluation to percentage for white's portion of the bar
+    // Using a more gradual scaling similar to chess.com/lichess
+    // Formula: 50% + (eval * 8%) capped between 5% and 95%
+    // This means: 0.0 = 50%, +5.0 = 90%, -5.0 = 10%
+    const evalPercentage = 50 + (numEval * 8);
+    const whitePercentage = Math.max(5, Math.min(95, evalPercentage));
+
+    evalFill.style.height = `${whitePercentage}%`;
 }
 
 function updateEvaluationColor(evaluation) {
