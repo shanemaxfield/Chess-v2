@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Tutor - Stockfish Edition</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Chess libraries -->
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Side: Chess Board -->
+        <div class="board-section">
+            <div class="board-controls">
+                <button id="resetBtn">Reset Board</button>
+                <button id="flipBtn">Flip Board</button>
+                <button id="clearArrowsBtn">Clear Arrows</button>
+            </div>
+            
+            <!-- Board container with canvas overlay for arrows -->
+            <div class="board-container">
+                <div class="eval-container-vertical">
+                    <div class="eval-bar-vertical">
+                        <div class="eval-fill-vertical" id="evalFill"></div>
+                        <div class="eval-text-vertical" id="evalText">0.0</div>
+                    </div>
+                </div>
+                <div id="board"></div>
+                <canvas id="arrowCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Right Side: Chat -->
+        <div class="chat-section">
+            <div class="chat-header">
+                <h2>Chess Coach (Stockfish Powered)</h2>
+            </div>
+            
+            <div id="chatMessages" class="chat-messages">
+                <div class="message assistant">
+                    <strong>Coach:</strong> Hello! I'm powered by Stockfish. Set up a position and ask me "What's the best move?" or "Analyze this position" and I'll show you the top engine move with an explanation.
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <button class="quick-btn" data-question="What's the best move?">Best Move</button>
+                <button class="quick-btn" data-question="Analyze this position">Analyze</button>
+                <button class="quick-btn" data-question="What should I be looking for?">Key Ideas</button>
+            </div>
+            
+            <div class="chat-input-container">
+                <input type="text" id="chatInput" placeholder="Ask about the position...">
+                <button id="sendBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
